@@ -208,9 +208,10 @@ def main():
             st.plotly_chart(fig, use_container_width=True)
         with right:
             contract_plot = (
-                data.groupby("Contract", as_index=False)[TARGET]
-                .apply(lambda x: (x == "Yes").mean())
-                .rename(columns={TARGET: "Churn rate"})
+                data.assign(churn_flag=(data[TARGET] == "Yes").astype(int))
+                .groupby("Contract", as_index=False)["churn_flag"]
+                .mean()
+                .rename(columns={"churn_flag": "Churn rate"})
             )
             fig = px.bar(
                 contract_plot, x="Contract", y="Churn rate",
